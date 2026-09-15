@@ -255,6 +255,15 @@ def verify_login(req: AuthRequest):
             raise HTTPException(status_code=400, detail="Missing credentials.")
 
         # Now that we have the verified user_id, check their wallet
+        response = supabase.table('user_wallets').select('compute_balance').eq('user_id', user_id).execute()# --- 1. NEW: THE BASE LICENSE PAYWALL CHECK ---
+        license_res = supabase.table('accounts').select('has_base_license').eq('id', user_id).execute()
+        
+        # If the account row doesn't exist, or the boolean is false, kick them out instantly
+        if not license_res.data or license_res.data[0].get('has_base_license') is not True:
+            raise HTTPException(status_code=403, detail="Access Denied: Base License Required. Please purchase a license via the storefront.")
+
+        # --- 2. THE WALLET CHECK ---
+        # Now that we know they have a license, check their token balance
         response = supabase.table('user_wallets').select('compute_balance').eq('user_id', user_id).execute()
         
         if not response.data or len(response.data) == 0:

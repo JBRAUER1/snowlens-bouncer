@@ -163,8 +163,7 @@ def proxy_analyze_style(req: StyleRequest):
         compressed_raw = call_openrouter(
             ai_model=req.ai_model,
             messages=[{"role": "user", "content": final_prompt_b}],
-            login_key=req.api_key,
-            max_tokens=600
+            login_key=req.api_key
         )
         
         return {
@@ -236,8 +235,9 @@ def verify_login(req: AuthRequest):
         # BRANCH 1: Manual Login (Email and Password provided)
         if req.email and req.password:
             try:
-                # Ask Supabase Auth to securely verify the credentials
-                auth_response = supabase.auth.sign_in_with_password({
+                # Use an isolated client so user login never overwrites global service_role privileges
+                temp_auth_client = create_client(SUPABASE_URL, SUPABASE_SERVICE_KEY)
+                auth_response = temp_auth_client.auth.sign_in_with_password({
                     "email": req.email,
                     "password": req.password
                 })

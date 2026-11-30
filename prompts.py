@@ -58,14 +58,17 @@ def get_agent1_prompts(ai_model: str, stats: dict, genre_tags: list, profile: st
         """
         
         prompt_b = """
-        Extract the core directives from the following Manifesto into machine-readable tags.
+        Extract the core editorial directives from the following Manifesto into machine-readable bracketed tags.
         MANIFESTO: {manifesto}
         
         RULES:
-        1. Output ONLY tags in this format: [CATEGORY: BRIEF_DIRECTIVE].
-        2. You MUST include tags for [VOICE], [STYLE], [PACING], [VETO], and [ANCHOR].
-        3. Extract any specific 'Veto' or 'Anchor' mentioned.
-        4. CRITICAL: Do NOT use markdown code blocks.
+        1. Output ONLY literal bracketed tags in this exact format: [CATEGORY: SPECIFIC_DIRECTIVE].
+        2. Both the category AND the directive text MUST stay inside the same square brackets (CORRECT: [VOICE: Maintain wry, close third-person narration] — WRONG: [VOICE]: Maintain wry narration).
+        3. Generate 6 to 10 specific, actionable tags covering VOICE, STYLE, PACING, VETO, and ANCHOR derived strictly from the Manifesto above.
+        4. CRITICAL VETO: This output will be read directly by a Python script using Regex. Do NOT use markdown, bolding, bullet points, numbered lists, HTML tags, or conversational filler. Output exclusively space-separated [CATEGORY: DIRECTIVE] tags.
+
+        EXAMPLE OUTPUT FORMAT:
+        [VOICE: Maintain intimate first-person narration] [STYLE: Favor sharp sensory verbs over adverbs] [PACING: Preserve short punchy sentences during tension] [VETO: Do not alter intentional sentence fragments] [ANCHOR: Protect rhythmic dialogue cadence]
         """
 
     return {"prompt_a": prompt_a, "prompt_b": prompt_b}
